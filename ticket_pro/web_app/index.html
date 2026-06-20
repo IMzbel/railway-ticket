@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>高铁票务系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .app {
+            max-width: 430px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: #fff;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        /* 头部样式 */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* 底部导航 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 430px;
+            background: white;
+            display: flex;
+            border-top: 1px solid #e0e0e0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            padding: 10px 0;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-item:hover {
+            background: #f5f5f5;
+        }
+
+        .nav-item.active {
+            color: #667eea;
+        }
+
+        .nav-item svg {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 4px;
+        }
+
+        .nav-item span {
+            display: block;
+            font-size: 12px;
+        }
+
+        /* 页面容器 */
+        .page {
+            display: none;
+            padding: 20px;
+            padding-bottom: 80px;
+            min-height: calc(100vh - 120px);
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* 搜索框 */
+        .search-box {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .search-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .swap-btn {
+            padding: 12px;
+            background: #f5f5f5;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .swap-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .date-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+        }
+
+        .search-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .search-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 车次卡片 */
+        .train-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .train-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .train-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .train-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .train-type {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .train-times {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .time-block {
+            text-align: center;
+        }
+
+        .time {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .station {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .duration-arrow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #999;
+        }
+
+        .duration-arrow .line {
+            width: 60px;
+            height: 2px;
+            background: #ddd;
+            position: relative;
+            margin: 5px 0;
+        }
+
+        .duration-arrow .line::before,
+        .duration-arrow .line::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ddd;
+        }
+
+        .duration-arrow .line::before {
+            left: 0;
+        }
+
+        .duration-arrow .line::after {
+            right: 0;
+            background: #667eea;
+        }
+
+        .duration-text {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .seat-info {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .seat-tag {
+            padding: 5px 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+
+        .seat-tag span {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        /* 登录页面 */
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: calc(100vh - 200px);
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .login-title {
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .login-subtitle {
+            text-align: center;
+            color: #999;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .login-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .login-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #667eea;
+            cursor: pointer;
+        }
+
+        /* 订单列表 */
+        .order-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .order-no {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .order-status {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background: #fff3e0;
+            color: #ff9800;
+        }
+
+        .status-paid {
+            background: #e8f5e9;
+            color: #4caf50;
+        }
+
+        .status-refunded {
+            background: #f5f5f5;
+            color: #999;
+        }
+
+        .order-info {
+            margin-bottom: 15px;
+        }
+
+        .order-info p {
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-pay {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-refund {
+            background: #ff9800;
+            color: white;
+        }
+
+        .btn-detail {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        /* 个人中心 */
+        .profile-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            margin: -20px -20px 20px -20px;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: white;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: #667eea;
+        }
+
+        .profile-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .profile-phone {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .menu-list {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .menu-item {
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .menu-item:hover {
+            background: #f9f9f9;
+        }
+
+        .menu-item-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .menu-icon {
+            width: 24px;
+            height: 24px;
+            color: #667eea;
+        }
+
+        .logout-btn {
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            color: #f44336;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 30px;
+            height: 30px;
+            border: none;
+            background: #f5f5f5;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        /* 座位选择 */
+        .seat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .seat-type-btn {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .seat-type-btn:hover {
+            border-color: #667eea;
+        }
+
+        .seat-type-btn.selected {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .seat-type-btn .name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .seat-type-btn .price {
+            color: #667eea;
+            font-size: 14px;
+        }
+
+        .seat-type-btn .count {
+            color: #999;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        /* Toast提示 */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            z-index: 2000;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        /* 注册页面 */
+        .register-container {
+            padding: 20px;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 16px;
+            color: #667eea;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        /* 详情页 */
+        .detail-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .detail-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .route-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .route-point {
+            text-align: center;
+        }
+
+        .route-time {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .route-station {
+            margin-top: 10px;
+            font-size: 16px;
+            color: #666;
+        }
+
+        .route-arrow {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .route-line {
+            width: 100%;
+            height: 2px;
+            background: #ddd;
+            position: relative;
+        }
+
+        .route-line::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: -4px;
+            width: 10px;
+            height: 10px;
+            background: #667eea;
+            border-radius: 50%;
+        }
+
+        .route-duration {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* 按钮组 */
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        /* 加载动画 */
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 响应式 */
+        @media (max-width: 430px) {
+            .app {
+                max-width: 100%;
+            }
+            
+            .bottom-nav {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- 登录页面 -->
+        <div id="loginPage" class="page active">
+            <div class="login-container">
+                <div class="login-box">
+                    <h1 class="login-title">高铁票务</h1>
+                    <p class="login-subtitle">快捷出行，舒适体验</p>
+                    
+                    <div class="form-group">
+                        <label>用户名</label>
+                        <input type="text" id="loginUsername" class="form-input" placeholder="请输入用户名">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>密码</label>
+                        <input type="password" id="loginPassword" class="form-input" placeholder="请输入密码">
+                    </div>
+                    
+                    <button class="login-submit" onclick="handleLogin()">登录</button>
+                    
+                    <p class="register-link" onclick="showRegister()">还没有账号？立即注册</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 注册页面 -->
+        <div id="registerPage" class="page">
+            <div class="register-container">
+                <button class="back-btn" onclick="showLogin()">← 返回登录</button>
+                
+                <h2 style="text-align: center; margin-bottom: 30px;">用户注册</h2>
+                
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="regUsername" class="form-input" placeholder="请输入用户名">
+                </div>
+                
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="regPassword" class="form-input" placeholder="请输入密码">
+                </div>
+                
+                <div class="form-group">
+                    <label>真实姓名</label>
+                    <input type="text" id="regRealName" class="form-input" placeholder="请输入真实姓名">
+                </div>
+                
+                <div class="form-group">
+                    <label>身份证号</label>
+                    <input type="text" id="regIdCard" class="form-input" placeholder="请输入身份证号">
+                </div>
+                
+                <div class="form-group">
+                    <label>手机号</label>
+                    <input type="tel" id="regPhone" class="form-input" placeholder="请输入手机号">
+                </div>
+                
+                <button class="login-submit" onclick="handleRegister()">注册</button>
+            </div>
+        </div>
+
+        <!-- 首页 - 车次查询 -->
+        <div id="homePage" class="page">
+            <div class="search-box">
+                <div class="search-row">
+                    <input type="text" id="departure" class="search-input" placeholder="出发站" value="北京">
+                    <button class="swap-btn" onclick="swapStations()">⇄</button>
+                    <input type="text" id="arrival" class="search-input" placeholder="到达站" value="上海">
+                </div>
+                <div class="search-row">
+                    <input type="date" id="travelDate" class="date-input">
+                    <button class="search-btn" onclick="searchTrains()">查询车次</button>
+                </div>
+            </div>
+            
+            <div id="trainList"></div>
+        </div>
+
+        <!-- 订单页面 -->
+        <div id="ordersPage" class="page">
+            <h2 style="margin-bottom: 20px;">我的订单</h2>
+            <div id="orderList"></div>
+        </div>
+
+        <!-- 个人中心 -->
+        <div id="profilePage" class="page">
+            <div class="profile-header">
+                <div class="avatar">👤</div>
+                <div class="profile-name" id="profileName">用户</div>
+                <div class="profile-phone" id="profilePhone">-</div>
+            </div>
+            
+            <div class="menu-list">
+                <div class="menu-item" onclick="showToast('功能开发中')">
+                    <div class="menu-item-left">
+                        <span>📋</span>
+                        <span>常用联系人</span>
+                    </div>
+                    <span>→</span>
+                </div>
+                <div class="menu-item" onclick="showToast('功能开发中')">
+                    <div class="menu-item-left">
+                        <span>🔔</span>
+                        <span>消息通知</span>
+                    </div>
+                    <span>→</span>
+                </div>
+                <div class="menu-item" onclick="showToast('功能开发中')">
+                    <div class="menu-item-left">
+                        <span>⚙️</span>
+                        <span>设置</span>
+                    </div>
+                    <span>→</span>
+                </div>
+                <div class="menu-item" onclick="showToast('功能开发中')">
+                    <div class="menu-item-left">
+                        <span>❓</span>
+                        <span>帮助与反馈</span>
+                    </div>
+                    <span>→</span>
+                </div>
+            </div>
+            
+            <button class="logout-btn" onclick="handleLogout()">退出登录</button>
+        </div>
+
+        <!-- 底部导航 -->
+        <div class="bottom-nav" id="bottomNav" style="display: none;">
+            <div class="nav-item active" onclick="switchTab('home')">
+                <span>🔍</span>
+                <span>查询</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('orders')">
+                <span>📋</span>
+                <span>订单</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('profile')">
+                <span>👤</span>
+                <span>我的</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 车次详情模态框 -->
+    <div class="modal" id="trainModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTrainNumber">G101</h3>
+            </div>
+            
+            <div class="detail-section">
+                <div class="route-display">
+                    <div class="route-point">
+                        <div class="route-time" id="modalDepartureTime">07:00</div>
+                        <div class="route-station" id="modalDepartureStation">北京</div>
+                    </div>
+                    <div class="route-arrow">
+                        <div class="route-line"></div>
+                        <div class="route-duration" id="modalDuration">4小时36分</div>
+                    </div>
+                    <div class="route-point">
+                        <div class="route-time" id="modalArrivalTime">11:36</div>
+                        <div class="route-station" id="modalArrivalStation">上海</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="detail-section">
+                <div class="detail-title">选择座位类型</div>
+                <div class="seat-grid" id="seatTypeGrid"></div>
+            </div>
+            
+            <button class="btn btn-primary" onclick="goToBooking()">立即预订</button>
+            <button class="btn btn-secondary" onclick="closeModal('trainModal')" style="margin-top: 10px;">取消</button>
+        </div>
+    </div>
+
+    <!-- 预订信息模态框 -->
+    <div class="modal" id="bookingModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">填写乘客信息</h3>
+            </div>
+            
+            <div class="detail-section">
+                <p style="margin-bottom: 15px; color: #666;">车次信息</p>
+                <p><strong id="bookingTrainInfo"></strong></p>
+                <p id="bookingSeatInfo" style="color: #667eea;"></p>
+            </div>
+            
+            <div class="form-group">
+                <label>乘客姓名</label>
+                <input type="text" id="passengerName" class="form-input" placeholder="请输入乘客姓名">
+            </div>
+            
+            <div class="form-group">
+                <label>身份证号</label>
+                <input type="text" id="passengerIdCard" class="form-input" placeholder="请输入身份证号">
+            </div>
+            
+            <div class="form-group">
+                <label>手机号</label>
+                <input type="tel" id="passengerPhone" class="form-input" placeholder="请输入手机号">
+            </div>
+            
+            <div style="background: #f9f9f9; padding: 15px; border-radius: 10px; margin: 20px 0;">
+                <p style="text-align: center; font-size: 18px;">
+                    票价：<strong style="color: #667eea; font-size: 24px;" id="bookingPrice">¥0</strong>
+                </p>
+            </div>
+            
+            <button class="btn btn-primary" onclick="submitBooking()">确认预订</button>
+            <button class="btn btn-secondary" onclick="closeModal('bookingModal')" style="margin-top: 10px;">取消</button>
+        </div>
+    </div>
+
+    <!-- 支付模态框 -->
+    <div class="modal" id="payModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">订单支付</h3>
+            </div>
+            
+            <div style="text-align: center; padding: 30px 0;">
+                <p style="font-size: 14px; color: #666;">订单金额</p>
+                <p style="font-size: 36px; font-weight: bold; color: #667eea; margin-top: 10px;" id="payAmount">¥0</p>
+            </div>
+            
+            <div style="background: #f9f9f9; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                <p style="font-size: 14px;">订单号：<span id="payOrderNo">-</span></p>
+            </div>
+            
+            <button class="btn btn-primary" onclick="confirmPay()">确认支付</button>
+            <button class="btn btn-secondary" onclick="closeModal('payModal')" style="margin-top: 10px;">取消</button>
+        </div>
+    </div>
+
+    <script>
+        // 数据存储
+        let currentUser = null;
+        let currentTrain = null;
+        let selectedSeatType = null;
+        let currentOrder = null;
+
+        // 初始化数据
+        const trains = [
+            {
+                id: '1',
+                trainNumber: 'G101',
+                trainType: '高铁',
+                departureStation: '北京',
+                arrivalStation: '上海',
+                departureTime: '07:00',
+                arrivalTime: '11:36',
+                duration: '4小时36分',
+                date: '2026-06-15',
+                seatCounts: { business: 5, firstClass: 20, secondClass: 80, standing: 20 },
+                prices: { business: 1998, firstClass: 1070, secondClass: 669, standing: 669 }
+            },
+            {
+                id: '2',
+                trainNumber: 'G102',
+                trainType: '高铁',
+                departureStation: '北京',
+                arrivalStation: '上海',
+                departureTime: '08:00',
+                arrivalTime: '12:38',
+                duration: '4小时38分',
+                date: '2026-06-15',
+                seatCounts: { business: 4, firstClass: 18, secondClass: 85, standing: 15 },
+                prices: { business: 1998, firstClass: 1070, secondClass: 669, standing: 669 }
+            },
+            {
+                id: '3',
+                trainNumber: 'G103',
+                trainType: '高铁',
+                departureStation: '北京',
+                arrivalStation: '上海',
+                departureTime: '09:00',
+                arrivalTime: '13:40',
+                duration: '4小时40分',
+                date: '2026-06-15',
+                seatCounts: { business: 6, firstClass: 22, secondClass: 78, standing: 25 },
+                prices: { business: 1998, firstClass: 1070, secondClass: 669, standing: 669 }
+            },
+            {
+                id: '4',
+                trainNumber: 'G201',
+                trainType: '高铁',
+                departureStation: '上海',
+                arrivalStation: '北京',
+                departureTime: '07:30',
+                arrivalTime: '12:08',
+                duration: '4小时38分',
+                date: '2026-06-15',
+                seatCounts: { business: 5, firstClass: 20, secondClass: 82, standing: 20 },
+                prices: { business: 1998, firstClass: 1070, secondClass: 669, standing: 669 }
+            },
+            {
+                id: '5',
+                trainNumber: 'D301',
+                trainType: '动车',
+                departureStation: '北京',
+                arrivalStation: '上海',
+                departureTime: '10:00',
+                arrivalTime: '16:30',
+                duration: '6小时30分',
+                date: '2026-06-15',
+                seatCounts: { business: 3, firstClass: 15, secondClass: 70, standing: 10 },
+                prices: { business: 1500, firstClass: 800, secondClass: 500, standing: 500 }
+            }
+        ];
+
+        const users = [
+            { id: '1', username: 'admin', password: 'admin123', realName: '管理员', phone: '13800138000', role: 'admin' },
+            { id: '2', username: 'user', password: 'user123', realName: '普通用户', phone: '13900139000', role: 'user' }
+        ];
+
+        let orders = JSON.parse(localStorage.getItem('orders') || '[]');
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date();
+            today.setDate(today.getDate() + 1);
+            document.getElementById('travelDate').value = today.toISOString().split('T')[0];
+            
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showMainApp();
+            }
+        });
+
+        // 登录处理
+        function handleLogin() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                showToast('登录成功');
+                showMainApp();
+            } else {
+                showToast('用户名或密码错误');
+            }
+        }
+
+        // 注册处理
+        function handleRegister() {
+            const username = document.getElementById('regUsername').value;
+            const password = document.getElementById('regPassword').value;
+            const realName = document.getElementById('regRealName').value;
+            const idCard = document.getElementById('regIdCard').value;
+            const phone = document.getElementById('regPhone').value;
+            
+            if (!username || !password || !realName || !idCard || !phone) {
+                showToast('请填写完整信息');
+                return;
+            }
+            
+            if (users.find(u => u.username === username)) {
+                showToast('用户名已存在');
+                return;
+            }
+            
+            const newUser = {
+                id: (users.length + 1).toString(),
+                username,
+                password,
+                realName,
+                phone,
+                role: 'user'
+            };
+            
+            users.push(newUser);
+            showToast('注册成功，请登录');
+            showLogin();
+        }
+
+        // 退出登录
+        function handleLogout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            document.getElementById('bottomNav').style.display = 'none';
+            showPage('loginPage');
+            showToast('已退出登录');
+        }
+
+        // 显示主应用
+        function showMainApp() {
+            document.getElementById('profileName').textContent = currentUser.realName;
+            document.getElementById('profilePhone').textContent = currentUser.phone;
+            document.getElementById('bottomNav').style.display = 'flex';
+            showPage('homePage');
+        }
+
+        // 页面切换
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if (pageId === 'homePage') {
+                document.querySelector('.nav-item:nth-child(1)').classList.add('active');
+            } else if (pageId === 'ordersPage') {
+                document.querySelector('.nav-item:nth-child(2)').classList.add('active');
+                loadOrders();
+            } else if (pageId === 'profilePage') {
+                document.querySelector('.nav-item:nth-child(3)').classList.add('active');
+            }
+        }
+
+        // 底部导航切换
+        function switchTab(tab) {
+            if (tab === 'home') showPage('homePage');
+            else if (tab === 'orders') showPage('ordersPage');
+            else if (tab === 'profile') showPage('profilePage');
+        }
+
+        // 显示登录页
+        function showLogin() {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('loginPage').classList.add('active');
+        }
+
+        // 显示注册页
+        function showRegister() {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('registerPage').classList.add('active');
+        }
+
+        // 交换出发地和目的地
+        function swapStations() {
+            const dep = document.getElementById('departure');
+            const arr = document.getElementById('arrival');
+            const temp = dep.value;
+            dep.value = arr.value;
+            arr.value = temp;
+        }
+
+        // 搜索车次
+        function searchTrains() {
+            const departure = document.getElementById('departure').value;
+            const arrival = document.getElementById('arrival').value;
+            const date = document.getElementById('travelDate').value;
+            
+            const filteredTrains = trains.filter(t => 
+                t.departureStation === departure && t.arrivalStation === arrival
+            );
+            
+            const trainList = document.getElementById('trainList');
+            
+            if (filteredTrains.length === 0) {
+                trainList.innerHTML = `
+                    <div class="empty-state">
+                        <p>未找到相关车次</p>
+                        <p style="font-size: 14px; margin-top: 10px;">请尝试其他站点或日期</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            trainList.innerHTML = filteredTrains.map(train => `
+                <div class="train-card" onclick="showTrainDetail('${train.id}')">
+                    <div class="train-header">
+                        <span class="train-number">${train.trainNumber}</span>
+                        <span class="train-type">${train.trainType}</span>
+                    </div>
+                    <div class="train-times">
+                        <div class="time-block">
+                            <div class="time">${train.departureTime}</div>
+                            <div class="station">${train.departureStation}</div>
+                        </div>
+                        <div class="duration-arrow">
+                            <div class="line"></div>
+                            <div class="duration-text">${train.duration}</div>
+                        </div>
+                        <div class="time-block">
+                            <div class="time">${train.arrivalTime}</div>
+                            <div class="station">${train.arrivalStation}</div>
+                        </div>
+                    </div>
+                    <div class="seat-info">
+                        <div class="seat-tag">商务座 <span>¥${train.prices.business}</span> 剩${train.seatCounts.business}</div>
+                        <div class="seat-tag">一等座 <span>¥${train.prices.firstClass}</span> 剩${train.seatCounts.firstClass}</div>
+                        <div class="seat-tag">二等座 <span>¥${train.prices.secondClass}</span> 剩${train.seatCounts.secondClass}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 显示车次详情
+        function showTrainDetail(trainId) {
+            currentTrain = trains.find(t => t.id === trainId);
+            selectedSeatType = null;
+            
+            document.getElementById('modalTrainNumber').textContent = currentTrain.trainNumber;
+            document.getElementById('modalDepartureTime').textContent = currentTrain.departureTime;
+            document.getElementById('modalArrivalTime').textContent = currentTrain.arrivalTime;
+            document.getElementById('modalDepartureStation').textContent = currentTrain.departureStation;
+            document.getElementById('modalArrivalStation').textContent = currentTrain.arrivalStation;
+            document.getElementById('modalDuration').textContent = currentTrain.duration;
+            
+            const seatTypeGrid = document.getElementById('seatTypeGrid');
+            const seatTypes = [
+                { key: 'business', name: '商务座', price: currentTrain.prices.business, count: currentTrain.seatCounts.business },
+                { key: 'firstClass', name: '一等座', price: currentTrain.prices.firstClass, count: currentTrain.seatCounts.firstClass },
+                { key: 'secondClass', name: '二等座', price: currentTrain.prices.secondClass, count: currentTrain.seatCounts.secondClass },
+                { key: 'standing', name: '无座', price: currentTrain.prices.standing, count: currentTrain.seatCounts.standing }
+            ];
+            
+            seatTypeGrid.innerHTML = seatTypes.map(st => `
+                <div class="seat-type-btn" onclick="selectSeatType('${st.key}', this)" ${st.count === 0 ? 'style="opacity: 0.5; pointer-events: none;"' : ''}>
+                    <div class="name">${st.name}</div>
+                    <div class="price">¥${st.price}</div>
+                    <div class="count">剩${st.count}张</div>
+                </div>
+            `).join('');
+            
+            openModal('trainModal');
+        }
+
+        // 选择座位类型
+        function selectSeatType(type, element) {
+            document.querySelectorAll('.seat-type-btn').forEach(btn => btn.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedSeatType = type;
+        }
+
+        // 进入预订页面
+        function goToBooking() {
+            if (!selectedSeatType) {
+                showToast('请选择座位类型');
+                return;
+            }
+            
+            const seatTypeNames = {
+                business: '商务座',
+                firstClass: '一等座',
+                secondClass: '二等座',
+                standing: '无座'
+            };
+            
+            document.getElementById('bookingTrainInfo').textContent = 
+                `${currentTrain.trainNumber} ${currentTrain.departureStation} → ${currentTrain.arrivalStation}`;
+            document.getElementById('bookingSeatInfo').textContent = 
+                `${seatTypeNames[selectedSeatType]} ¥${currentTrain.prices[selectedSeatType]}`;
+            document.getElementById('bookingPrice').textContent = `¥${currentTrain.prices[selectedSeatType]}`;
+            
+            // 如果用户已登录，自动填充信息
+            if (currentUser) {
+                document.getElementById('passengerName').value = currentUser.realName;
+                document.getElementById('passengerPhone').value = currentUser.phone;
+            }
+            
+            closeModal('trainModal');
+            openModal('bookingModal');
+        }
+
+        // 提交预订
+        function submitBooking() {
+            const name = document.getElementById('passengerName').value;
+            const idCard = document.getElementById('passengerIdCard').value;
+            const phone = document.getElementById('passengerPhone').value;
+            
+            if (!name || !idCard || !phone) {
+                showToast('请填写完整信息');
+                return;
+            }
+            
+            const orderNo = 'DD' + Date.now().toString().slice(-10);
+            
+            currentOrder = {
+                id: orderNo,
+                orderNo,
+                trainNumber: currentTrain.trainNumber,
+                departureStation: currentTrain.departureStation,
+                arrivalStation: currentTrain.arrivalStation,
+                departureTime: currentTrain.departureTime,
+                arrivalTime: currentTrain.arrivalTime,
+                date: currentTrain.date,
+                seatType: selectedSeatType,
+                seatTypeName: {
+                    business: '商务座',
+                    firstClass: '一等座',
+                    secondClass: '二等座',
+                    standing: '无座'
+                }[selectedSeatType],
+                price: currentTrain.prices[selectedSeatType],
+                passengerName: name,
+                passengerIdCard: idCard,
+                passengerPhone: phone,
+                status: 'pending',
+                createdAt: new Date().toISOString()
+            };
+            
+            orders.push(currentOrder);
+            localStorage.setItem('orders', JSON.stringify(orders));
+            
+            // 更新座位数量
+            currentTrain.seatCounts[selectedSeatType]--;
+            
+            closeModal('bookingModal');
+            
+            // 显示支付页面
+            document.getElementById('payAmount').textContent = `¥${currentOrder.price}`;
+            document.getElementById('payOrderNo').textContent = currentOrder.orderNo;
+            openModal('payModal');
+            
+            // 清空表单
+            document.getElementById('passengerName').value = '';
+            document.getElementById('passengerIdCard').value = '';
+            document.getElementById('passengerPhone').value = '';
+        }
+
+        // 确认支付
+        function confirmPay() {
+            const orderIndex = orders.findIndex(o => o.id === currentOrder.id);
+            if (orderIndex !== -1) {
+                orders[orderIndex].status = 'paid';
+                orders[orderIndex].paidAt = new Date().toISOString();
+                localStorage.setItem('orders', JSON.stringify(orders));
+            }
+            
+            closeModal('payModal');
+            showToast('支付成功');
+            
+            // 刷新订单列表
+            loadOrders();
+            showPage('ordersPage');
+        }
+
+        // 加载订单列表
+        function loadOrders() {
+            const userOrders = orders.filter(o => o.passengerPhone === currentUser?.phone || o.passengerName === currentUser?.realName);
+            
+            const orderList = document.getElementById('orderList');
+            
+            if (userOrders.length === 0) {
+                orderList.innerHTML = `
+                    <div class="empty-state">
+                        <p>暂无订单</p>
+                        <p style="font-size: 14px; margin-top: 10px;">快去预订一张车票吧</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            orderList.innerHTML = userOrders.map(order => {
+                const statusClass = order.status === 'paid' ? 'status-paid' : 
+                                   order.status === 'refunded' ? 'status-refunded' : 'status-pending';
+                const statusText = order.status === 'paid' ? '已支付' : 
+                                  order.status === 'refunded' ? '已退票' : '待支付';
+                
+                return `
+                    <div class="order-card">
+                        <div class="order-header">
+                            <span class="order-no">${order.orderNo}</span>
+                            <span class="order-status ${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="order-info">
+                            <p><strong>${order.trainNumber}</strong> ${order.date}</p>
+                            <p>${order.departureStation} ${order.departureTime} → ${order.arrivalStation} ${order.arrivalTime}</p>
+                            <p>座位：${order.seatTypeName} | 乘客：${order.passengerName}</p>
+                        </div>
+                        <div class="order-info">
+                            <p style="font-size: 18px; color: #667eea;">
+                                票价：<strong>¥${order.price}</strong>
+                                ${order.refundAmount ? ` <span style="color: #999; font-size: 14px;">(退款: ¥${order.refundAmount})</span>` : ''}
+                            </p>
+                        </div>
+                        <div class="order-actions">
+                            ${order.status === 'pending' ? `
+                                <button class="action-btn btn-pay" onclick="payOrder('${order.id}')">去支付</button>
+                                <button class="action-btn btn-refund" onclick="cancelOrder('${order.id}')">取消</button>
+                            ` : ''}
+                            ${order.status === 'paid' ? `
+                                <button class="action-btn btn-refund" onclick="refundOrder('${order.id}')">退票</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 支付订单
+        function payOrder(orderId) {
+            const orderIndex = orders.findIndex(o => o.id === orderId);
+            if (orderIndex !== -1) {
+                orders[orderIndex].status = 'paid';
+                orders[orderIndex].paidAt = new Date().toISOString();
+                localStorage.setItem('orders', JSON.stringify(orders));
+                showToast('支付成功');
+                loadOrders();
+            }
+        }
+
+        // 取消订单
+        function cancelOrder(orderId) {
+            if (confirm('确定要取消订单吗？')) {
+                const orderIndex = orders.findIndex(o => o.id === orderId);
+                if (orderIndex !== -1) {
+                    const order = orders[orderIndex];
+                    // 恢复座位
+                    const train = trains.find(t => t.trainNumber === order.trainNumber);
+                    if (train) {
+                        train.seatCounts[order.seatType]++;
+                    }
+                    
+                    orders[orderIndex].status = 'cancelled';
+                    localStorage.setItem('orders', JSON.stringify(orders));
+                    showToast('订单已取消');
+                    loadOrders();
+                }
+            }
+        }
+
+        // 退票
+        function refundOrder(orderId) {
+            if (confirm('确定要退票吗？退票将收取手续费。')) {
+                const orderIndex = orders.findIndex(o => o.id === orderId);
+                if (orderIndex !== -1) {
+                    // 计算手续费（简单示例：收取10%）
+                    const refundAmount = Math.round(orders[orderIndex].price * 0.9);
+                    
+                    orders[orderIndex].status = 'refunded';
+                    orders[orderIndex].refundAmount = refundAmount;
+                    orders[orderIndex].refundedAt = new Date().toISOString();
+                    localStorage.setItem('orders', JSON.stringify(orders));
+                    
+                    showToast(`退票成功，退款金额：¥${refundAmount}`);
+                    loadOrders();
+                }
+            }
+        }
+
+        // 模态框操作
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Toast提示
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 2000);
+        }
+
+        // 点击模态框外部关闭
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

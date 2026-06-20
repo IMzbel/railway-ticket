@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>高铁票务系统 - 管理员端</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; }
+        .app { max-width: 1200px; margin: 0 auto; background: #fff; min-height: 100vh; }
+        
+        /* 头部 */
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 24px; }
+        .header-right { display: flex; align-items: center; gap: 20px; }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; color: #667eea; font-weight: bold; }
+        .logout-btn { padding: 8px 20px; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; color: white; cursor: pointer; }
+        .logout-btn:hover { background: rgba(255,255,255,0.3); }
+        
+        /* 侧边导航 */
+        .sidebar { width: 220px; background: #2d3436; color: white; min-height: calc(100vh - 70px); padding: 20px 0; float: left; }
+        .sidebar-item { padding: 15px 25px; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+        .sidebar-item:hover { background: #4a5568; }
+        .sidebar-item.active { background: #667eea; border-left: 4px solid #fff; }
+        
+        /* 主内容区 */
+        .main-content { margin-left: 220px; padding: 30px; min-height: calc(100vh - 70px); }
+        .page { display: none; }
+        .page.active { display: block; }
+        
+        /* 卡片 */
+        .card { background: white; border-radius: 12px; padding: 25px; margin-bottom: 25px; box-shadow: 0 2px 15px rgba(0,0,0,0.05); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #f0f0f0; }
+        .card-title { font-size: 20px; font-weight: bold; }
+        .add-btn { padding: 10px 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .add-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(102,126,234,0.4); }
+        
+        /* 表格 */
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th, .data-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #f0f0f0; }
+        .data-table th { background: #f8f9fa; font-weight: 600; }
+        
+        /* 操作按钮 */
+        .action-btns { display: flex; gap: 8px; }
+        .action-btn { padding: 6px 12px; border: none; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: bold; }
+        .btn-edit { background: #ff9800; color: white; }
+        .btn-delete { background: #f44336; color: white; }
+        .btn-view { background: #2196f3; color: white; }
+        .btn-seats { background: #4caf50; color: white; }
+        
+        /* 模态框 */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: white; border-radius: 15px; padding: 30px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .modal-close { width: 35px; height: 35px; border: none; background: #f5f5f5; border-radius: 50%; cursor: pointer; font-size: 18px; }
+        
+        /* 表单 */
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; }
+        .form-input { width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; }
+        .form-input:focus { outline: none; border-color: #667eea; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-submit { width: 100%; padding: 15px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; }
+        
+        /* 座位管理 */
+        .seat-section { margin-bottom: 20px; }
+        .seat-row { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
+        .seat-row label { width: 100px; font-weight: 500; }
+        .seat-row input { flex: 1; padding: 10px 15px; border: 1px solid #ddd; border-radius: 8px; }
+        .seat-type-color { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; }
+        .business-color { background: #e91e63; }
+        .firstClass-color { background: #ff9800; }
+        .secondClass-color { background: #4caf50; }
+        .standing-color { background: #9e9e9e; }
+        
+        /* 状态标签 */
+        .status-tag { padding: 5px 12px; border-radius: 15px; font-size: 12px; font-weight: bold; }
+        .status-active { background: #e8f5e9; color: #4caf50; }
+        .status-suspended { background: #fff3e0; color: #ff9800; }
+        .status-pending { background: #fff3e0; color: #ff9800; }
+        .status-paid { background: #e8f5e9; color: #4caf50; }
+        .status-refunded { background: #f5f5f5; color: #999; }
+        .status-active-user { background: #e3f2fd; color: #1976d2; }
+        .status-inactive-user { background: #f5f5f5; color: #999; }
+        
+        /* Toast */
+        .toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.8); color: white; padding: 15px 30px; border-radius: 10px; z-index: 2000; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        /* 搜索框 */
+        .search-bar { margin-bottom: 20px; display: flex; gap: 15px; }
+        .search-input { flex: 1; padding: 12px 20px; border: 1px solid #ddd; border-radius: 8px; }
+        .search-btn { padding: 12px 30px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        
+        /* 统计卡片 */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 2px 15px rgba(0,0,0,0.05); }
+        .stat-value { font-size: 32px; font-weight: bold; color: #667eea; margin-bottom: 5px; }
+        .stat-label { font-size: 14px; color: #666; }
+        
+        /* 登录页面 */
+        .login-container { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .login-box { background: white; padding: 50px 40px; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); width: 100%; max-width: 450px; }
+        .login-title { text-align: center; font-size: 28px; font-weight: bold; margin-bottom: 5px; }
+        .login-subtitle { text-align: center; color: #999; margin-bottom: 35px; }
+        .login-submit { width: 100%; padding: 15px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div id="loginPage">
+        <div class="login-container">
+            <div class="login-box">
+                <h1 class="login-title">🚄 高铁票务管理系统</h1>
+                <p class="login-subtitle">管理员登录</p>
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="loginUsername" class="form-input" placeholder="请输入用户名" value="admin">
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="loginPassword" class="form-input" placeholder="请输入密码" value="admin123">
+                </div>
+                <button class="login-submit" onclick="handleLogin()">登录</button>
+                <p style="text-align: center; margin-top: 20px; color: #999; font-size: 14px;">测试账号：admin / admin123</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主应用界面 -->
+    <div id="mainApp" style="display: none;">
+        <div class="header">
+            <h1>🚄 高铁票务管理系统</h1>
+            <div class="header-right">
+                <div class="avatar">👤</div>
+                <span id="currentUser">管理员</span>
+                <button class="logout-btn" onclick="handleLogout()">退出登录</button>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="sidebar-item active" onclick="switchTab('dashboard')"><span>📊</span><span>数据概览</span></div>
+            <div class="sidebar-item" onclick="switchTab('trains')"><span>🚂</span><span>车次管理</span></div>
+            <div class="sidebar-item" onclick="switchTab('orders')"><span>📋</span><span>订单监控</span></div>
+            <div class="sidebar-item" onclick="switchTab('users')"><span>👥</span><span>用户管理</span></div>
+            <div class="sidebar-item" onclick="switchTab('stations')"><span>🏠</span><span>站点管理</span></div>
+            <div class="sidebar-item" onclick="switchTab('prices')"><span>💰</span><span>票价管理</span></div>
+        </div>
+
+        <div class="main-content">
+            <!-- 数据概览 -->
+            <div id="dashboardPage" class="page active">
+                <h2 class="card-title" style="margin-bottom: 30px;">数据概览</h2>
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-value" id="statTrains">0</div><div class="stat-label">运营车次</div></div>
+                    <div class="stat-card"><div class="stat-value" id="statOrders">0</div><div class="stat-label">今日订单</div></div>
+                    <div class="stat-card"><div class="stat-value" id="statUsers">0</div><div class="stat-label">注册用户</div></div>
+                    <div class="stat-card"><div class="stat-value" id="statRevenue">¥0</div><div class="stat-label">今日营收</div></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">今日热门车次</h3></div>
+                    <table class="data-table"><thead><tr><th>车次</th><th>出发站</th><th>到达站</th><th>发车时间</th><th>余票</th></tr></thead><tbody id="hotTrainsBody"></tbody></table>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">最新订单</h3></div>
+                    <table class="data-table"><thead><tr><th>订单号</th><th>车次</th><th>乘客</th><th>金额</th><th>状态</th><th>时间</th></tr></thead><tbody id="recentOrdersBody"></tbody></table>
+                </div>
+            </div>
+
+            <!-- 车次管理 -->
+            <div id="trainsPage" class="page">
+                <div class="card-header"><h2 class="card-title">车次管理</h2><button class="add-btn" onclick="openAddTrainModal()">+ 添加车次</button></div>
+                <div class="search-bar"><input type="text" class="search-input" placeholder="搜索车次编号或站点" id="trainSearch"><button class="search-btn" onclick="searchTrains()">搜索</button></div>
+                <div class="card"><table class="data-table"><thead><tr><th>车次</th><th>类型</th><th>出发站</th><th>到达站</th><th>发车时间</th><th>到达时间</th><th>状态</th><th>操作</th></tr></thead><tbody id="trainsBody"></tbody></table></div>
+            </div>
+
+            <!-- 订单监控 -->
+            <div id="ordersPage" class="page">
+                <div class="card-header"><h2 class="card-title">订单监控</h2></div>
+                <div class="search-bar"><input type="text" class="search-input" placeholder="搜索订单号、车次或乘客" id="orderSearch"><button class="search-btn" onclick="searchOrders()">搜索</button></div>
+                <div class="card"><table class="data-table"><thead><tr><th>订单号</th><th>车次</th><th>乘客</th><th>座位类型</th><th>金额</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead><tbody id="ordersBody"></tbody></table></div>
+            </div>
+
+            <!-- 用户管理 -->
+            <div id="usersPage" class="page">
+                <div class="card-header"><h2 class="card-title">用户管理</h2></div>
+                <div class="search-bar"><input type="text" class="search-input" placeholder="搜索用户名、姓名或手机号" id="userSearch"><button class="search-btn" onclick="searchUsers()">搜索</button></div>
+                <div class="card"><table class="data-table"><thead><tr><th>用户名</th><th>姓名</th><th>手机号</th><th>身份证号</th><th>角色</th><th>状态</th><th>注册时间</th><th>操作</th></tr></thead><tbody id="usersBody"></tbody></table></div>
+            </div>
+
+            <!-- 站点管理 -->
+            <div id="stationsPage" class="page">
+                <div class="card-header"><h2 class="card-title">站点管理</h2><button class="add-btn" onclick="openAddStationModal()">+ 添加站点</button></div>
+                <div class="card"><table class="data-table"><thead><tr><th>站点代码</th><th>站点名称</th><th>所在城市</th><th>省份</th><th>操作</th></tr></thead><tbody id="stationsBody"></tbody></table></div>
+            </div>
+
+            <!-- 票价管理 -->
+            <div id="pricesPage" class="page">
+                <div class="card-header"><h2 class="card-title">票价管理</h2><button class="add-btn" onclick="openAddPriceModal()">+ 添加票价</button></div>
+                <div class="card"><table class="data-table"><thead><tr><th>车次</th><th>座位类型</th><th>基础票价</th><th>高峰票价</th><th>平峰票价</th><th>生效日期</th><th>操作</th></tr></thead><tbody id="pricesBody"></tbody></table></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加车次模态框 -->
+    <div class="modal" id="addTrainModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3 class="modal-title">添加车次</h3><button class="modal-close" onclick="closeModal('addTrainModal')">×</button></div>
+            <div class="form-row">
+                <div class="form-group"><label>车次编号</label><input type="text" id="trainNumber" class="form-input" placeholder="如：G101"></div>
+                <div class="form-group"><label>车次类型</label><select id="trainType" class="form-input"><option value="G">高铁 (G)</option><option value="D">动车 (D)</option><option value="C">城际 (C)</option></select></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>出发站</label><input type="text" id="departureStation" class="form-input" placeholder="如：北京"></div>
+                <div class="form-group"><label>到达站</label><input type="text" id="arrivalStation" class="form-input" placeholder="如：上海"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>发车时间</label><input type="datetime-local" id="departureTime" class="form-input"></div>
+                <div class="form-group"><label>到达时间</label><input type="datetime-local" id="arrivalTime" class="form-input"></div>
+            </div>
+            <div class="seat-section">
+                <h4>座位数量设置</h4>
+                <div class="seat-row"><label><span class="seat-type-color business-color"></span>商务座</label><input type="number" id="businessCount" value="5" min="0"></div>
+                <div class="seat-row"><label><span class="seat-type-color firstClass-color"></span>一等座</label><input type="number" id="firstClassCount" value="20" min="0"></div>
+                <div class="seat-row"><label><span class="seat-type-color secondClass-color"></span>二等座</label><input type="number" id="secondClassCount" value="80" min="0"></div>
+                <div class="seat-row"><label><span class="seat-type-color standing-color"></span>无座</label><input type="number" id="standingCount" value="20" min="0"></div>
+            </div>
+            <button class="form-submit" onclick="submitAddTrain()">确认添加</button>
+        </div>
+    </div>
+
+    <!-- 余票管理模态框 -->
+    <div class="modal" id="seatsModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3 class="modal-title">余票管理 - <span id="seatsModalTrain"></span></h3><button class="modal-close" onclick="closeModal('seatsModal')">×</button></div>
+            <div class="seat-section">
+                <h4>修改座位数量</h4>
+                <div class="seat-row"><label><span class="seat-type-color business-color"></span>商务座</label><input type="number" id="editBusinessCount" min="0"></div>
+                <div class="seat-row"><label><span class="seat-type-color firstClass-color"></span>一等座</label><input type="number" id="editFirstClassCount" min="0"></div>
+                <div class="seat-row"><label><span class="seat-type-color secondClass-color"></span>二等座</label><input type="number" id="editSecondClassCount" min="0"></div>
+                <div class="seat-row"><label><span class="seat-type-color standing-color"></span>无座</label><input type="number" id="editStandingCount" min="0"></div>
+            </div>
+            <button class="form-submit" onclick="submitSeatUpdate()">确认修改</button>
+        </div>
+    </div>
+
+    <!-- 添加站点模态框 -->
+    <div class="modal" id="addStationModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3 class="modal-title">添加站点</h3><button class="modal-close" onclick="closeModal('addStationModal')">×</button></div>
+            <div class="form-row">
+                <div class="form-group"><label>站点代码</label><input type="text" id="stationCode" class="form-input" placeholder="如：BJP"></div>
+                <div class="form-group"><label>站点名称</label><input type="text" id="stationName" class="form-input" placeholder="如：北京"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>所在城市</label><input type="text" id="city" class="form-input"></div>
+                <div class="form-group"><label>省份</label><input type="text" id="province" class="form-input"></div>
+            </div>
+            <button class="form-submit" onclick="submitAddStation()">确认添加</button>
+        </div>
+    </div>
+
+    <!-- 添加票价模态框 -->
+    <div class="modal" id="addPriceModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3 class="modal-title">添加票价</h3><button class="modal-close" onclick="closeModal('addPriceModal')">×</button></div>
+            <div class="form-row">
+                <div class="form-group"><label>车次编号</label><input type="text" id="priceTrainNumber" class="form-input" placeholder="如：G101"></div>
+                <div class="form-group"><label>座位类型</label><select id="priceSeatType" class="form-input"><option value="business">商务座</option><option value="firstClass">一等座</option><option value="secondClass">二等座</option><option value="standing">无座</option></select></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>基础票价</label><input type="number" id="basePrice" class="form-input"></div>
+                <div class="form-group"><label>高峰票价</label><input type="number" id="peakPrice" class="form-input"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>平峰票价</label><input type="number" id="offPeakPrice" class="form-input"></div>
+                <div class="form-group"><label>生效日期</label><input type="date" id="priceStartDate" class="form-input"></div>
+            </div>
+            <button class="form-submit" onclick="submitAddPrice()">确认添加</button>
+        </div>
+    </div>
+
+    <script>
+        let trains = [
+            { id: '1', trainNumber: 'G101', trainType: 'G', departureStation: '北京', arrivalStation: '上海', departureTime: '2026-06-15T07:00:00', arrivalTime: '2026-06-15T11:36:00', status: 'active', seatCounts: { business: 5, firstClass: 20, secondClass: 80, standing: 20 } },
+            { id: '2', trainNumber: 'G102', trainType: 'G', departureStation: '北京', arrivalStation: '上海', departureTime: '2026-06-15T08:00:00', arrivalTime: '2026-06-15T12:38:00', status: 'active', seatCounts: { business: 4, firstClass: 18, secondClass: 85, standing: 15 } },
+            { id: '3', trainNumber: 'G103', trainType: 'G', departureStation: '北京', arrivalStation: '上海', departureTime: '2026-06-15T09:00:00', arrivalTime: '2026-06-15T13:40:00', status: 'active', seatCounts: { business: 6, firstClass: 22, secondClass: 78, standing: 25 } },
+            { id: '4', trainNumber: 'G201', trainType: 'G', departureStation: '上海', arrivalStation: '北京', departureTime: '2026-06-15T07:30:00', arrivalTime: '2026-06-15T12:08:00', status: 'active', seatCounts: { business: 5, firstClass: 20, secondClass: 82, standing: 20 } },
+            { id: '5', trainNumber: 'D301', trainType: 'D', departureStation: '北京', arrivalStation: '上海', departureTime: '2026-06-15T10:00:00', arrivalTime: '2026-06-15T16:30:00', status: 'suspended', seatCounts: { business: 3, firstClass: 15, secondClass: 70, standing: 10 } }
+        ];
+
+        let orders = [
+            { id: 'DD20260611001', trainNumber: 'G101', passengerName: '张三', seatType: 'secondClass', price: 669, status: 'paid', createdAt: '2026-06-11T08:30:00' },
+            { id: 'DD20260611002', trainNumber: 'G102', passengerName: '李四', seatType: 'firstClass', price: 1070, status: 'pending', createdAt: '2026-06-11T09:15:00' },
+            { id: 'DD20260611003', trainNumber: 'G201', passengerName: '王五', seatType: 'business', price: 1998, status: 'paid', createdAt: '2026-06-11T10:00:00' },
+            { id: 'DD20260611004', trainNumber: 'G103', passengerName: '赵六', seatType: 'secondClass', price: 669, status: 'refunded', createdAt: '2026-06-11T11:20:00' }
+        ];
+
+        let users = [
+            { id: '1', username: 'admin', realName: '管理员', phone: '13800138000', idCard: '110101199001011234', role: 'admin', status: 'active', createdAt: '2026-06-01T00:00:00' },
+            { id: '2', username: 'user', realName: '普通用户', phone: '13900139000', idCard: '110101199502025678', role: 'user', status: 'active', createdAt: '2026-06-02T00:00:00' },
+            { id: '3', username: 'testuser', realName: '测试用户', phone: '13700137000', idCard: '110101199803039012', role: 'user', status: 'inactive', createdAt: '2026-06-03T00:00:00' }
+        ];
+
+        let stations = [
+            { id: '1', stationCode: 'BJP', stationName: '北京', city: '北京', province: '北京市' },
+            { id: '2', stationCode: 'SHH', stationName: '上海', city: '上海', province: '上海市' },
+            { id: '3', stationCode: 'GZQ', stationName: '广州', city: '广州', province: '广东省' },
+            { id: '4', stationCode: 'CDW', stationName: '成都', city: '成都', province: '四川省' },
+            { id: '5', stationCode: 'WUH', stationName: '武汉', city: '武汉', province: '湖北省' }
+        ];
+
+        let prices = [
+            { id: 'P1', trainNumber: 'G101', seatType: 'business', basePrice: 1998, peakPrice: 2198, offPeakPrice: 1798, startDate: '2026-06-01' },
+            { id: 'P2', trainNumber: 'G101', seatType: 'firstClass', basePrice: 1070, peakPrice: 1170, offPeakPrice: 970, startDate: '2026-06-01' },
+            { id: 'P3', trainNumber: 'G101', seatType: 'secondClass', basePrice: 669, peakPrice: 769, offPeakPrice: 569, startDate: '2026-06-01' },
+            { id: 'P4', trainNumber: 'G101', seatType: 'standing', basePrice: 669, peakPrice: 769, offPeakPrice: 569, startDate: '2026-06-01' },
+            { id: 'P5', trainNumber: 'G102', seatType: 'business', basePrice: 1998, peakPrice: 2198, offPeakPrice: 1798, startDate: '2026-06-01' },
+            { id: 'P6', trainNumber: 'G102', seatType: 'firstClass', basePrice: 1070, peakPrice: 1170, offPeakPrice: 970, startDate: '2026-06-01' },
+            { id: 'P7', trainNumber: 'G102', seatType: 'secondClass', basePrice: 669, peakPrice: 769, offPeakPrice: 569, startDate: '2026-06-01' },
+            { id: 'P8', trainNumber: 'G201', seatType: 'business', basePrice: 1998, peakPrice: 2198, offPeakPrice: 1798, startDate: '2026-06-01' },
+            { id: 'P9', trainNumber: 'G201', seatType: 'firstClass', basePrice: 1070, peakPrice: 1170, offPeakPrice: 970, startDate: '2026-06-01' },
+            { id: 'P10', trainNumber: 'G201', seatType: 'secondClass', basePrice: 669, peakPrice: 769, offPeakPrice: 569, startDate: '2026-06-01' }
+        ];
+
+        let currentTrain = null;
+
+        function handleLogin() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            if (username === 'admin' && password === 'admin123') {
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                loadDashboard();
+                showToast('登录成功');
+            } else {
+                showToast('用户名或密码错误');
+            }
+        }
+
+        function handleLogout() {
+            document.getElementById('mainApp').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'block';
+            showToast('已退出登录');
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.sidebar-item')[['dashboard','trains','orders','users','stations','prices'].indexOf(tab)].classList.add('active');
+            document.getElementById(`${tab}Page`).classList.add('active');
+            if (tab === 'dashboard') loadDashboard();
+            else if (tab === 'trains') loadTrains();
+            else if (tab === 'orders') loadOrders();
+            else if (tab === 'users') loadUsers();
+            else if (tab === 'stations') loadStations();
+            else if (tab === 'prices') loadPrices();
+        }
+
+        function loadDashboard() {
+            document.getElementById('statTrains').textContent = trains.filter(t => t.status === 'active').length;
+            document.getElementById('statOrders').textContent = orders.length;
+            document.getElementById('statUsers').textContent = users.length;
+            document.getElementById('statRevenue').textContent = '¥' + orders.filter(o => o.status === 'paid').reduce((sum, o) => sum + o.price, 0);
+
+            document.getElementById('hotTrainsBody').innerHTML = trains.slice(0, 5).map(train => {
+                const totalSeats = train.seatCounts.business + train.seatCounts.firstClass + train.seatCounts.secondClass + train.seatCounts.standing;
+                return `<tr><td><strong>${train.trainNumber}</strong></td><td>${train.departureStation}</td><td>${train.arrivalStation}</td><td>${formatTime(train.departureTime)}</td><td>${totalSeats}</td></tr>`;
+            }).join('');
+
+            document.getElementById('recentOrdersBody').innerHTML = orders.slice(0, 5).map(order => `<tr><td>${order.id}</td><td>${order.trainNumber}</td><td>${order.passengerName}</td><td>¥${order.price}</td><td><span class="status-tag status-${order.status}">${getStatusText(order.status)}</span></td><td>${formatDateTime(order.createdAt)}</td></tr>`).join('');
+        }
+
+        function loadTrains() {
+            document.getElementById('trainsBody').innerHTML = trains.map(train => `<tr><td><strong>${train.trainNumber}</strong></td><td>${getTrainTypeName(train.trainType)}</td><td>${train.departureStation}</td><td>${train.arrivalStation}</td><td>${formatTime(train.departureTime)}</td><td>${formatTime(train.arrivalTime)}</td><td><span class="status-tag status-${train.status}">${getTrainStatusText(train.status)}</span></td><td><div class="action-btns"><button class="action-btn btn-seats" onclick="openSeatsModal('${train.id}')">余票</button><button class="action-btn btn-edit" onclick="editTrain('${train.id}')">编辑</button><button class="action-btn btn-delete" onclick="deleteTrain('${train.id}')">删除</button></div></td></tr>`).join('');
+        }
+
+        function loadOrders() {
+            document.getElementById('ordersBody').innerHTML = orders.map(order => `<tr><td>${order.id}</td><td>${order.trainNumber}</td><td>${order.passengerName}</td><td>${getSeatTypeName(order.seatType)}</td><td>¥${order.price}</td><td><span class="status-tag status-${order.status}">${getStatusText(order.status)}</span></td><td>${formatDateTime(order.createdAt)}</td><td><div class="action-btns">${order.status === 'pending' ? `<button class="action-btn btn-edit" onclick="updateOrderStatus('${order.id}', 'paid')">确认支付</button>` : ''}${order.status === 'paid' ? `<button class="action-btn btn-delete" onclick="updateOrderStatus('${order.id}', 'refunded')">退票</button>` : ''}</div></td></tr>`).join('');
+        }
+
+        function loadUsers() {
+            document.getElementById('usersBody').innerHTML = users.map(user => `<tr><td>${user.username}</td><td>${user.realName}</td><td>${user.phone}</td><td>${maskIdCard(user.idCard)}</td><td>${user.role === 'admin' ? '管理员' : '普通用户'}</td><td><span class="status-tag ${user.status === 'active' ? 'status-active-user' : 'status-inactive-user'}">${user.status === 'active' ? '正常' : '禁用'}</span></td><td>${formatDateTime(user.createdAt)}</td><td><div class="action-btns"><button class="action-btn btn-edit" onclick="toggleUserStatus('${user.id}')">${user.status === 'active' ? '禁用' : '启用'}</button></div></td></tr>`).join('');
+        }
+
+        function loadStations() {
+            document.getElementById('stationsBody').innerHTML = stations.map(station => `<tr><td>${station.stationCode}</td><td>${station.stationName}</td><td>${station.city}</td><td>${station.province}</td><td><div class="action-btns"><button class="action-btn btn-edit">编辑</button><button class="action-btn btn-delete" onclick="deleteStation('${station.id}')">删除</button></div></td></tr>`).join('');
+        }
+
+        function loadPrices() {
+            document.getElementById('pricesBody').innerHTML = prices.map(price => `<tr><td>${price.trainNumber}</td><td>${getSeatTypeName(price.seatType)}</td><td>¥${price.basePrice}</td><td>¥${price.peakPrice}</td><td>¥${price.offPeakPrice}</td><td>${price.startDate}</td><td><div class="action-btns"><button class="action-btn btn-edit">编辑</button><button class="action-btn btn-delete" onclick="deletePrice('${price.id}')">删除</button></div></td></tr>`).join('');
+        }
+
+        function openAddTrainModal() {
+            document.getElementById('trainNumber').value = '';
+            document.getElementById('trainType').value = 'G';
+            document.getElementById('departureStation').value = '';
+            document.getElementById('arrivalStation').value = '';
+            document.getElementById('departureTime').value = '';
+            document.getElementById('arrivalTime').value = '';
+            document.getElementById('businessCount').value = '5';
+            document.getElementById('firstClassCount').value = '20';
+            document.getElementById('secondClassCount').value = '80';
+            document.getElementById('standingCount').value = '20';
+            openModal('addTrainModal');
+        }
+
+        function submitAddTrain() {
+            const trainNumber = document.getElementById('trainNumber').value;
+            const departureStation = document.getElementById('departureStation').value;
+            const arrivalStation = document.getElementById('arrivalStation').value;
+            const departureTime = document.getElementById('departureTime').value;
+            const arrivalTime = document.getElementById('arrivalTime').value;
+            
+            if (!trainNumber || !departureStation || !arrivalStation || !departureTime || !arrivalTime) {
+                showToast('请填写完整信息');
+                return;
+            }
+
+            trains.push({
+                id: (trains.length + 1).toString(),
+                trainNumber,
+                trainType: document.getElementById('trainType').value,
+                departureStation,
+                arrivalStation,
+                departureTime: departureTime.replace('T', ' ') + ':00',
+                arrivalTime: arrivalTime.replace('T', ' ') + ':00',
+                status: 'active',
+                seatCounts: {
+                    business: parseInt(document.getElementById('businessCount').value) || 0,
+                    firstClass: parseInt(document.getElementById('firstClassCount').value) || 0,
+                    secondClass: parseInt(document.getElementById('secondClassCount').value) || 0,
+                    standing: parseInt(document.getElementById('standingCount').value) || 0
+                }
+            });
+
+            closeModal('addTrainModal');
+            loadTrains();
+            loadDashboard();
+            showToast('车次添加成功');
+        }
+
+        function openSeatsModal(trainId) {
+            currentTrain = trains.find(t => t.id === trainId);
+            document.getElementById('seatsModalTrain').textContent = currentTrain.trainNumber;
+            document.getElementById('editBusinessCount').value = currentTrain.seatCounts.business;
+            document.getElementById('editFirstClassCount').value = currentTrain.seatCounts.firstClass;
+            document.getElementById('editSecondClassCount').value = currentTrain.seatCounts.secondClass;
+            document.getElementById('editStandingCount').value = currentTrain.seatCounts.standing;
+            openModal('seatsModal');
+        }
+
+        function submitSeatUpdate() {
+            currentTrain.seatCounts = {
+                business: parseInt(document.getElementById('editBusinessCount').value) || 0,
+                firstClass: parseInt(document.getElementById('editFirstClassCount').value) || 0,
+                secondClass: parseInt(document.getElementById('editSecondClassCount').value) || 0,
+                standing: parseInt(document.getElementById('editStandingCount').value) || 0
+            };
+            closeModal('seatsModal');
+            loadTrains();
+            loadDashboard();
+            showToast('余票更新成功');
+        }
+
+        function openAddStationModal() {
+            document.getElementById('stationCode').value = '';
+            document.getElementById('stationName').value = '';
+            document.getElementById('city').value = '';
+            document.getElementById('province').value = '';
+            openModal('addStationModal');
+        }
+
+        function submitAddStation() {
+            const stationCode = document.getElementById('stationCode').value;
+            const stationName = document.getElementById('stationName').value;
+            const city = document.getElementById('city').value;
+            const province = document.getElementById('province').value;
+            
+            if (!stationCode || !stationName || !city || !province) {
+                showToast('请填写完整信息');
+                return;
+            }
+
+            stations.push({ id: (stations.length + 1).toString(), stationCode, stationName, city, province });
+            closeModal('addStationModal');
+            loadStations();
+            showToast('站点添加成功');
+        }
+
+        function openAddPriceModal() {
+            document.getElementById('priceTrainNumber').value = '';
+            document.getElementById('priceSeatType').value = 'secondClass';
+            document.getElementById('basePrice').value = '';
+            document.getElementById('peakPrice').value = '';
+            document.getElementById('offPeakPrice').value = '';
+            document.getElementById('priceStartDate').value = '';
+            openModal('addPriceModal');
+        }
+
+        function submitAddPrice() {
+            const trainNumber = document.getElementById('priceTrainNumber').value;
+            const basePrice = parseInt(document.getElementById('basePrice').value);
+            
+            if (!trainNumber || isNaN(basePrice)) {
+                showToast('请填写车次和基础票价');
+                return;
+            }
+
+            prices.push({
+                id: 'P' + (prices.length + 1),
+                trainNumber,
+                seatType: document.getElementById('priceSeatType').value,
+                basePrice,
+                peakPrice: parseInt(document.getElementById('peakPrice').value) || basePrice,
+                offPeakPrice: parseInt(document.getElementById('offPeakPrice').value) || basePrice,
+                startDate: document.getElementById('priceStartDate').value || new Date().toISOString().split('T')[0]
+            });
+
+            closeModal('addPriceModal');
+            loadPrices();
+            showToast('票价添加成功');
+        }
+
+        function deleteTrain(trainId) {
+            if (confirm('确定要删除该车次吗？')) {
+                trains = trains.filter(t => t.id !== trainId);
+                loadTrains();
+                loadDashboard();
+                showToast('车次删除成功');
+            }
+        }
+
+        function deleteStation(stationId) {
+            if (confirm('确定要删除该站点吗？')) {
+                stations = stations.filter(s => s.id !== stationId);
+                loadStations();
+                showToast('站点删除成功');
+            }
+        }
+
+        function deletePrice(priceId) {
+            if (confirm('确定要删除该票价吗？')) {
+                prices = prices.filter(p => p.id !== priceId);
+                loadPrices();
+                showToast('票价删除成功');
+            }
+        }
+
+        function updateOrderStatus(orderId, status) {
+            const order = orders.find(o => o.id === orderId);
+            if (order) {
+                order.status = status;
+                loadOrders();
+                loadDashboard();
+                showToast('订单状态已更新');
+            }
+        }
+
+        function toggleUserStatus(userId) {
+            const user = users.find(u => u.id === userId);
+            if (user) {
+                user.status = user.status === 'active' ? 'inactive' : 'active';
+                loadUsers();
+                showToast(user.status === 'active' ? '用户已启用' : '用户已禁用');
+            }
+        }
+
+        function searchTrains() {
+            const keyword = document.getElementById('trainSearch').value.toLowerCase();
+            const filtered = trains.filter(t => t.trainNumber.toLowerCase().includes(keyword) || t.departureStation.toLowerCase().includes(keyword) || t.arrivalStation.toLowerCase().includes(keyword));
+            document.getElementById('trainsBody').innerHTML = filtered.map(train => `<tr><td><strong>${train.trainNumber}</strong></td><td>${getTrainTypeName(train.trainType)}</td><td>${train.departureStation}</td><td>${train.arrivalStation}</td><td>${formatTime(train.departureTime)}</td><td>${formatTime(train.arrivalTime)}</td><td><span class="status-tag status-${train.status}">${getTrainStatusText(train.status)}</span></td><td><div class="action-btns"><button class="action-btn btn-seats" onclick="openSeatsModal('${train.id}')">余票</button><button class="action-btn btn-edit">编辑</button><button class="action-btn btn-delete" onclick="deleteTrain('${train.id}')">删除</button></div></td></tr>`).join('');
+        }
+
+        function searchOrders() {
+            const keyword = document.getElementById('orderSearch').value.toLowerCase();
+            const filtered = orders.filter(o => o.id.toLowerCase().includes(keyword) || o.trainNumber.toLowerCase().includes(keyword) || o.passengerName.toLowerCase().includes(keyword));
+            document.getElementById('ordersBody').innerHTML = filtered.map(order => `<tr><td>${order.id}</td><td>${order.trainNumber}</td><td>${order.passengerName}</td><td>${getSeatTypeName(order.seatType)}</td><td>¥${order.price}</td><td><span class="status-tag status-${order.status}">${getStatusText(order.status)}</span></td><td>${formatDateTime(order.createdAt)}</td><td><div class="action-btns">${order.status === 'pending' ? `<button class="action-btn btn-edit" onclick="updateOrderStatus('${order.id}', 'paid')">确认支付</button>` : ''}${order.status === 'paid' ? `<button class="action-btn btn-delete" onclick="updateOrderStatus('${order.id}', 'refunded')">退票</button>` : ''}</div></td></tr>`).join('');
+        }
+
+        function searchUsers() {
+            const keyword = document.getElementById('userSearch').value.toLowerCase();
+            const filtered = users.filter(u => u.username.toLowerCase().includes(keyword) || u.realName.toLowerCase().includes(keyword) || u.phone.includes(keyword));
+            document.getElementById('usersBody').innerHTML = filtered.map(user => `<tr><td>${user.username}</td><td>${user.realName}</td><td>${user.phone}</td><td>${maskIdCard(user.idCard)}</td><td>${user.role === 'admin' ? '管理员' : '普通用户'}</td><td><span class="status-tag ${user.status === 'active' ? 'status-active-user' : 'status-inactive-user'}">${user.status === 'active' ? '正常' : '禁用'}</span></td><td>${formatDateTime(user.createdAt)}</td><td><div class="action-btns"><button class="action-btn btn-edit" onclick="toggleUserStatus('${user.id}')">${user.status === 'active' ? '禁用' : '启用'}</button></div></td></tr>`).join('');
+        }
+
+        function editTrain(trainId) {
+            showToast('编辑功能开发中');
+        }
+
+        function formatTime(datetimeStr) {
+            if (!datetimeStr) return '-';
+            return new Date(datetimeStr).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function formatDateTime(datetimeStr) {
+            if (!datetimeStr) return '-';
+            return new Date(datetimeStr).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        }
+
+        function getTrainTypeName(type) {
+            return { G: '高铁', D: '动车', C: '城际', Z: '直达', T: '特快', K: '快速' }[type] || type;
+        }
+
+        function getTrainStatusText(status) {
+            return { active: '运营中', suspended: '停运', canceled: '已取消' }[status] || status;
+        }
+
+        function getSeatTypeName(type) {
+            return { business: '商务座', firstClass: '一等座', secondClass: '二等座', standing: '无座' }[type] || type;
+        }
+
+        function getStatusText(status) {
+            return { pending: '待支付', paid: '已支付', refunded: '已退票', cancelled: '已取消' }[status] || status;
+        }
+
+        function maskIdCard(idCard) {
+            if (!idCard || idCard.length < 18) return idCard;
+            return idCard.substring(0, 4) + '**********' + idCard.substring(14);
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) this.classList.remove('active');
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', loadDashboard);
+    </script>
+</body>
+</html>
