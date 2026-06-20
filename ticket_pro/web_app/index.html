@@ -321,6 +321,23 @@
             margin-bottom: 30px;
         }
 
+        /* 高铁图标 */
+        .train-icon {
+            text-align: center;
+            margin-bottom: 15px;
+            animation: trainMove 2s ease-in-out infinite;
+        }
+
+        .train-icon svg {
+            width: 80px;
+            height: 60px;
+        }
+
+        @keyframes trainMove {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(8px); }
+        }
+
         .form-group {
             margin-bottom: 20px;
         }
@@ -817,6 +834,47 @@
         <div id="loginPage" class="page active">
             <div class="login-container">
                 <div class="login-box">
+                    <div class="train-icon">
+                        <svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+                            <!-- 车身 -->
+                            <rect x="20" y="40" width="160" height="45" rx="8" fill="url(#trainGrad)"/>
+                            <!-- 车头 -->
+                            <path d="M180,40 Q210,40 210,62 Q210,85 180,85" fill="url(#trainGrad)"/>
+                            <!-- 车窗 -->
+                            <rect x="35" y="48" width="22" height="18" rx="3" fill="#fff" opacity="0.9"/>
+                            <rect x="65" y="48" width="22" height="18" rx="3" fill="#fff" opacity="0.9"/>
+                            <rect x="95" y="48" width="22" height="18" rx="3" fill="#fff" opacity="0.9"/>
+                            <rect x="125" y="48" width="22" height="18" rx="3" fill="#fff" opacity="0.9"/>
+                            <rect x="155" y="48" width="22" height="18" rx="3" fill="#fff" opacity="0.9"/>
+                            <!-- 蓝色条纹 -->
+                            <rect x="30" y="72" width="130" height="5" rx="2" fill="#1976D2"/>
+                            <!-- 前灯 -->
+                            <circle cx="205" cy="57" r="4" fill="#FFD54F"/>
+                            <!-- 后灯 -->
+                            <circle cx="25" cy="57" r="4" fill="#FF5252"/>
+                            <!-- 车轮 -->
+                            <circle cx="60" cy="90" r="8" fill="#455A64"/>
+                            <circle cx="60" cy="90" r="4" fill="#78909C"/>
+                            <circle cx="120" cy="90" r="8" fill="#455A64"/>
+                            <circle cx="120" cy="90" r="4" fill="#78909C"/>
+                            <circle cx="170" cy="90" r="8" fill="#455A64"/>
+                            <circle cx="170" cy="90" r="4" fill="#78909C"/>
+                            <!-- 轨道 -->
+                            <line x1="10" y1="100" x2="220" y2="100" stroke="#90A4AE" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="15" y1="107" x2="215" y2="107" stroke="#B0BEC5" stroke-width="2" stroke-linecap="round"/>
+                            <!-- 速度线 -->
+                            <line x1="225" y1="50" x2="240" y2="50" stroke="#90CAF9" stroke-width="2" opacity="0.6"/>
+                            <line x1="230" y1="60" x2="248" y2="60" stroke="#64B5F6" stroke-width="2" opacity="0.4"/>
+                            <line x1="225" y1="70" x2="238" y2="70" stroke="#90CAF9" stroke-width="2" opacity="0.5"/>
+                            <!-- 渐变定义 -->
+                            <defs>
+                                <linearGradient id="trainGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" style="stop-color:#5C6BC0;stop-opacity:1"/>
+                                    <stop offset="100%" style="stop-color:#7C4DFF;stop-opacity:1"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
                     <h1 class="login-title">高铁票务</h1>
                     <p class="login-subtitle">快捷出行，舒适体验</p>
                     
